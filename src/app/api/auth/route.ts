@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
 
     if (!authHeader || !authHeader.startsWith("Basic ")) {
       const code = "MISSING_AUTH_HEADER";
-      const msg  = "Authorization header is missing or not using Basic Auth.";
+      const msg = "Authorization header is missing or not using Basic Auth.";
       return NextResponse.json(
         { errorCode: code, message: msg, errorUrl: buildErrorUrl(code, msg) },
         {
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     if (username !== VALID_USERNAME || password !== VALID_PASSWORD) {
       const code = "INVALID_CREDENTIALS";
-      const msg  = "The username or password you provided is incorrect.";
+      const msg = "The username or password you provided is incorrect.";
       return NextResponse.json(
         { errorCode: code, message: msg, errorUrl: buildErrorUrl(code, msg) },
         { status: 401 }
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
 
     if (!reportID) {
       const code = "MISSING_REPORT_ID";
-      const msg  = "reportID is required in the request body.";
+      const msg = "reportID is required in the request body.";
       return NextResponse.json(
         { errorCode: code, message: msg, errorUrl: buildErrorUrl(code, msg) },
         { status: 400 }
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
 
     if (!userID) {
       const code = "MISSING_USER_ID";
-      const msg  = "userID is required in the request body.";
+      const msg = "userID is required in the request body.";
       return NextResponse.json(
         { errorCode: code, message: msg, errorUrl: buildErrorUrl(code, msg) },
         { status: 400 }
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
 
     if (!appId) {
       const code = "MISSING_APP_ID_CONFIG";
-      const msg  = "Server misconfiguration: APP_ID environment variable is not set.";
+      const msg = "Server misconfiguration: APP_ID environment variable is not set.";
       console.error("[Auth API] APP_ID is not defined in environment.");
       return NextResponse.json(
         { errorCode: code, message: msg, errorUrl: buildErrorUrl(code, msg) },
@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
       // Using a pipeline (multi) to RPUSH the elements and set EXPIRE in one atomic transaction
       await redis.multi()
         .rpush(redisKey, userID, reportID)
-        .expire(redisKey, 3600)
+        .expire(redisKey, 60)
         .exec();
 
       console.log(`[Auth API] Token stored as List → key: "${redisKey}"  values: ["${userID}", "${reportID}"]`);
@@ -129,9 +129,9 @@ export async function POST(req: NextRequest) {
 
     // 6. Build the browser redirect URL
     //    The backend will redirect the user's browser to this URL.
-    //    Format: /report?token=<GUID>&appId=<APP_ID>&userId=<userID>
+    //    Format: /report?token=<GUID>
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-    const redirectUrl = `${appUrl}/report?token=${token}&appId=${appId}&userId=${encodeURIComponent(userID)}`;
+    const redirectUrl = `${appUrl}/report?token=${token}`;
 
     console.log(`[Auth API] redirectUrl built → ${redirectUrl}`);
 
