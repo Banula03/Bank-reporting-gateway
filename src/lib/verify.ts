@@ -17,6 +17,7 @@ export async function verifyToken(token: string | null): Promise<VerificationRes
   if (!token) {
     return {
       valid: false,
+
       errorCode: "MISSING_TOKEN",
       message: "No token provided.",
     };
@@ -47,7 +48,7 @@ export async function verifyToken(token: string | null): Promise<VerificationRes
 
     const [userID, reportID] = list;
     const reportServerUrl = process.env.REPORT_SERVER_URL || "http://your-report-server.com";
-    
+
     return {
       valid: true,
       reportID,

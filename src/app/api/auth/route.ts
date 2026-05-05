@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
 import redis from "@/lib/redis";
+import { checkIpPolicy } from "@/lib/policy";
 
 /**
  * POST /api/auth
@@ -33,6 +34,17 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // 0. Core IP Policy — only allow requests from AS-400 server IP(s)
+    const ipPolicy = checkIpPolicy(req);
+    if (!ipPolicy.allowed) {
+      const code = "IP_NOT_ALLOWED";
+      const msg = ipPolicy.reason ?? "Your IP address is not authorized.";
+      return NextResponse.json(
+        { errorCode: code, message: msg, errorUrl: buildErrorUrl(code, msg) },
+        { status: 403 }
+      );
+    }
+
     // 1. Validate Basic Authorization header
     const authHeader = req.headers.get("authorization");
 
@@ -135,14 +147,14 @@ export async function POST(req: NextRequest) {
 
     console.log(`[Auth API] redirectUrl built → ${redirectUrl}`);
 
-    // 7. Return token + IDs + redirect URL to the backend caller
+    // 7. Return only the token to the backend caller
     return NextResponse.json(
       {
         success: true,
         token,
-        reportID,
-        userID,
-        redirectUrl,   // ← backend uses this to open the browser
+        // reportID,     <-- Hidden as requested
+        // userID,       <-- Hidden as requested
+        // redirectUrl,  <-- Hidden as requested
       },
       { status: 200 }
     );

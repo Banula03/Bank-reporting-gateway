@@ -25,10 +25,10 @@ export default async function ReportPage({ searchParams }: PageProps) {
   // 2. Render UI
   return (
     <Suspense fallback={<div>Loading UI...</div>}>
-      <ReportView 
-        reportID={result.reportID!} 
-        userID={result.userID!} 
-        reportUrl={result.reportUrl!} 
+      <ReportView
+        reportID={result.reportID!}
+        userID={result.userID!}
+        reportUrl={result.reportUrl!}
       />
     </Suspense>
   );

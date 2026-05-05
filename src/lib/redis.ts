@@ -45,3 +45,11 @@ const redis: Redis =
   globalThis._redisClient ?? (globalThis._redisClient = createRedisClient());
 
 export default redis;
+
+
+
+
+/*IIS natively doesn't understand Next.js. You must download the URL Rewrite Module.
+
+Search Google for "IIS URL Rewrite Module download" or get it from Microsoft's official site.
+Install it on your computer. */
